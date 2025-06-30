@@ -10,6 +10,8 @@ const initialState = {
     profileLoading: false,
     mutationLoading: false,
     error: null,
+    payouts: [],
+    payoutsLoading: false
 };
 
 const mitraSlice = createSlice({
@@ -72,6 +74,16 @@ const mitraSlice = createSlice({
             state.mutationLoading = false;
             state.error = action.payload;
         },
+        fetchPayoutsRequest: (state) => { state.payoutsLoading = true; },
+        fetchPayoutsSuccess: (state, action) => {
+            state.payoutsLoading = false;
+            state.payouts = action.payload;
+        },
+        fetchPayoutsFailure: (state, action) => { state.payoutsLoading = false; state.error = action.payload; },
+
+        requestPayoutRequest: (state) => { state.mutationLoading = true; },
+        requestPayoutSuccess: (state) => { state.mutationLoading = false; },
+        requestPayoutFailure: (state, action) => { state.mutationLoading = false; state.error = action.payload; },
     },
 });
 
@@ -86,6 +98,8 @@ export const {
     updateBikeStatusRequest, updateBikeStatusSuccess, updateBikeStatusFailure,
     fetchProfileRequest, fetchProfileSuccess, fetchProfileFailure,
     updateProfileRequest, updateProfileSuccess, updateProfileFailure,
+    fetchPayoutsRequest, fetchPayoutsSuccess, fetchPayoutsFailure,
+    requestPayoutRequest, requestPayoutSuccess, requestPayoutFailure,
 } = mitraSlice.actions;
 
 export default mitraSlice.reducer;

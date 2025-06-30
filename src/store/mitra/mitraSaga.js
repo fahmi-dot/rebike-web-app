@@ -11,7 +11,9 @@ import {
     fetchFinancialSummaryRequest, fetchFinancialSummarySuccess, fetchFinancialSummaryFailure,
     updateBikeStatusRequest, updateBikeStatusSuccess, updateBikeStatusFailure,
     fetchProfileRequest, fetchProfileSuccess, fetchProfileFailure,
-    updateProfileRequest, updateProfileSuccess, updateProfileFailure
+    updateProfileRequest, updateProfileSuccess, updateProfileFailure,
+    fetchPayoutsRequest, fetchPayoutsSuccess, fetchPayoutsFailure,
+    requestPayoutRequest, requestPayoutSuccess, requestPayoutFailure,
 } from './mitraSlice';
 
 function* handleFetchBikes() {
@@ -134,6 +136,31 @@ function* handleUpdateProfile(action) {
     }
 }
 
+function* handleFetchPayouts() {
+    try {
+        const response = yield call(api.get, '/partner/payouts');
+        yield put(fetchPayoutsSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchPayoutsFailure(error.response?.data?.message || 'Gagal mengambil riwayat pencairan.'));
+    }
+}
+
+function* handleRequestPayout(action) {
+    try {
+        const { amount, closeModal } = action.payload;
+        yield call(api.post, '/partner/payouts', { amount });
+        yield put(requestPayoutSuccess());
+        toast.success('Permintaan pencairan dana berhasil diajukan.');
+        yield put(fetchFinancialSummaryRequest()); // Refresh summary
+        yield put(fetchPayoutsRequest()); // Refresh history
+        closeModal();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mengajukan pencairan.';
+        yield put(requestPayoutFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
 
 function* mitraSaga() {
     yield takeLatest(fetchBikesRequest.type, handleFetchBikes);
@@ -146,6 +173,8 @@ function* mitraSaga() {
     yield takeLatest(updateBikeStatusRequest.type, handleUpdateBikeStatus);
     yield takeLatest(fetchProfileRequest.type, handleFetchProfile);
     yield takeLatest(updateProfileRequest.type, handleUpdateProfile);
+    yield takeLatest(fetchPayoutsRequest.type, handleFetchPayouts);
+    yield takeLatest(requestPayoutRequest.type, handleRequestPayout);
 }
 
 export default mitraSaga;

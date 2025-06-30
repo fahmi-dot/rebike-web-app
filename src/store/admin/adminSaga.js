@@ -5,14 +5,14 @@ import {
     fetchPartnersRequest, fetchPartnersSuccess, fetchPartnersFailure,
     verifyPartnerRequest, verifyPartnerSuccess, verifyPartnerFailure,
     fetchPartnerDetailRequest, fetchPartnerDetailSuccess, fetchPartnerDetailFailure,
-    // Import baru
     fetchPickupPointsRequest, fetchPickupPointsSuccess, fetchPickupPointsFailure,
     createPickupPointRequest, createPickupPointSuccess, createPickupPointFailure,
     updatePickupPointRequest, updatePickupPointSuccess, updatePickupPointFailure,
     deletePickupPointRequest, deletePickupPointSuccess, deletePickupPointFailure,
+    fetchAllPayoutsRequest, fetchAllPayoutsSuccess, fetchAllPayoutsFailure,
+    processPayoutRequest, processPayoutSuccess, processPayoutFailure,
 } from './adminSlice';
 
-// ... (saga partner yang sudah ada) ...
 function* handleFetchPartners() {
     try {
         const response = yield call(api.get, '/admin/partners');
@@ -44,7 +44,6 @@ function* handleFetchPartnerDetail(action) {
     }
 }
 
-// --- SAGA BARU UNTUK PICKUP POINTS ---
 function* handleFetchPickupPoints() {
     try {
         const response = yield call(api.get, '/public/pickup-points');
@@ -92,16 +91,40 @@ function* handleDeletePickupPoint(action) {
     }
 }
 
+function* handleFetchAllPayouts() {
+    try {
+        const response = yield call(api.get, '/admin/payouts');
+        yield put(fetchAllPayoutsSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchAllPayoutsFailure(error.response?.data?.message || 'Gagal mengambil data pencairan.'));
+    }
+}
+
+function* handleProcessPayout(action) {
+    try {
+        const { payoutId, status, notes } = action.payload;
+        yield call(api.post, `/admin/payouts/${payoutId}/process`, { status, notes });
+        yield put(processPayoutSuccess());
+        toast.success('Status pencairan berhasil diproses.');
+        yield put(fetchAllPayoutsRequest());
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal memproses pencairan.';
+        yield put(processPayoutFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
 
 function* adminSaga() {
     yield takeLatest(fetchPartnersRequest.type, handleFetchPartners);
     yield takeLatest(verifyPartnerRequest.type, handleVerifyPartner);
     yield takeLatest(fetchPartnerDetailRequest.type, handleFetchPartnerDetail);
-    // Tambah listener baru
     yield takeLatest(fetchPickupPointsRequest.type, handleFetchPickupPoints);
     yield takeLatest(createPickupPointRequest.type, handleCreatePickupPoint);
     yield takeLatest(updatePickupPointRequest.type, handleUpdatePickupPoint);
     yield takeLatest(deletePickupPointRequest.type, handleDeletePickupPoint);
+    yield takeLatest(fetchAllPayoutsRequest.type, handleFetchAllPayouts);
+    yield takeLatest(processPayoutRequest.type, handleProcessPayout);
 }
 
 export default adminSaga;
