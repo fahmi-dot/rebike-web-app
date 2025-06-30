@@ -3,8 +3,40 @@ import ChartComponent from "../../components/ui/ChartComponent";
 import Card from "../../components/ui/Card";
 import BookingCalendar from "../../components/ui/BookingCalendar";
 import { mitraChartData, chartOptions } from "../../lib/chart-config";
+import { useDispatch, useSelector } from "react-redux";
+import { confirmTransactionRequest } from "../../store/mitra/mitraSlice";
 
 export default function MitraDashboard() {
+  const dispatch = useDispatch();
+  const { mutationLoading } = useSelector((state) => state.mitra);
+
+  const pendingOrders = [
+    {
+      id: "trx1",
+      customer: "Andi",
+      bike: "Honda Vario",
+      duration: "2 hari (Mulai Besok)",
+    },
+    {
+      id: "trx2",
+      customer: "Budi",
+      bike: "Yamaha NMAX",
+      duration: "1 hari (Mulai 30 Jun)",
+    },
+  ];
+
+  const handleConfirm = (transactionId, status) => {
+    if (
+      window.confirm(
+        `Anda yakin ingin ${
+          status === "CONFIRMED" ? "menerima" : "menolak"
+        } pesanan ini?`
+      )
+    ) {
+      dispatch(confirmTransactionRequest({ transactionId, status }));
+    }
+  };
+
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
@@ -36,30 +68,33 @@ export default function MitraDashboard() {
             Pesanan Menunggu Konfirmasi
           </h3>
           <div className="space-y-3 text-sm">
-            <div className="border border-slate-200 p-3 rounded-md bg-slate-50">
-              <p className="font-medium text-slate-700">Andi - Honda Vario</p>
-              <p className="text-xs text-slate-500">2 hari (Mulai Besok)</p>
-              <div className="flex gap-2 mt-2">
-                <button className="bg-teal-500 text-white px-3 py-1 rounded-md text-xs hover:bg-teal-600 transition">
-                  Terima
-                </button>
-                <button className="bg-red-500 text-white px-3 py-1 rounded-md text-xs hover:bg-red-600 transition">
-                  Tolak
-                </button>
+            {pendingOrders.map((order) => (
+              <div
+                key={order.id}
+                className="border border-slate-200 p-3 rounded-md bg-slate-50"
+              >
+                <p className="font-medium text-slate-700">
+                  {order.customer} - {order.bike}
+                </p>
+                <p className="text-xs text-slate-500">{order.duration}</p>
+                <div className="flex gap-2 mt-2">
+                  <button
+                    onClick={() => handleConfirm(order.id, "CONFIRMED")}
+                    disabled={mutationLoading}
+                    className="bg-teal-500 text-white px-3 py-1 rounded-md text-xs hover:bg-teal-600 transition disabled:bg-slate-400"
+                  >
+                    Terima
+                  </button>
+                  <button
+                    onClick={() => handleConfirm(order.id, "CANCELLED")}
+                    disabled={mutationLoading}
+                    className="bg-red-500 text-white px-3 py-1 rounded-md text-xs hover:bg-red-600 transition disabled:bg-slate-400"
+                  >
+                    Tolak
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="border border-slate-200 p-3 rounded-md bg-slate-50">
-              <p className="font-medium text-slate-700">Budi - Yamaha NMAX</p>
-              <p className="text-xs text-slate-500">1 hari (Mulai 30 Jun)</p>
-              <div className="flex gap-2 mt-2">
-                <button className="bg-teal-500 text-white px-3 py-1 rounded-md text-xs hover:bg-teal-600 transition">
-                  Terima
-                </button>
-                <button className="bg-red-500 text-white px-3 py-1 rounded-md text-xs hover:bg-red-600 transition">
-                  Tolak
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
         </Card>
       </div>

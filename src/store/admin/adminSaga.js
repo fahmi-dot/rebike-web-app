@@ -1,22 +1,107 @@
 import { call, put, takeLatest } from 'redux-saga/effects';
 import api from '../../api';
+import toast from 'react-hot-toast';
 import {
-    fetchPartnersRequest,
-    fetchPartnersSuccess,
-    fetchPartnersFailure,
+    fetchPartnersRequest, fetchPartnersSuccess, fetchPartnersFailure,
+    verifyPartnerRequest, verifyPartnerSuccess, verifyPartnerFailure,
+    fetchPartnerDetailRequest, fetchPartnerDetailSuccess, fetchPartnerDetailFailure,
+    // Import baru
+    fetchPickupPointsRequest, fetchPickupPointsSuccess, fetchPickupPointsFailure,
+    createPickupPointRequest, createPickupPointSuccess, createPickupPointFailure,
+    updatePickupPointRequest, updatePickupPointSuccess, updatePickupPointFailure,
+    deletePickupPointRequest, deletePickupPointSuccess, deletePickupPointFailure,
 } from './adminSlice';
 
+// ... (saga partner yang sudah ada) ...
 function* handleFetchPartners() {
     try {
         const response = yield call(api.get, '/admin/partners');
         yield put(fetchPartnersSuccess(response.data.data));
     } catch (error) {
-        yield put(fetchPartnersFailure(error.response?.data?.message || 'Failed to fetch partners'));
+        yield put(fetchPartnersFailure(error.response?.data?.message || 'Gagal mengambil data mitra.'));
     }
 }
 
+function* handleVerifyPartner(action) {
+    try {
+        const { partnerId, isVerified } = action.payload;
+        yield call(api.post, `/admin/partners/${partnerId}/verify`, { isVerified });
+        yield put(verifyPartnerSuccess());
+        toast.success(`Mitra berhasil ${isVerified ? 'diverifikasi' : 'dinonaktifkan'}.`);
+        yield put(fetchPartnersRequest());
+    } catch (error) {
+        yield put(verifyPartnerFailure(error.response?.data?.message || 'Gagal memverifikasi mitra.'));
+    }
+}
+
+function* handleFetchPartnerDetail(action) {
+    try {
+        const { partnerId } = action.payload;
+        const response = yield call(api.get, `/admin/partners/${partnerId}`);
+        yield put(fetchPartnerDetailSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchPartnerDetailFailure(error.response?.data?.message || 'Gagal mengambil detail mitra.'));
+    }
+}
+
+// --- SAGA BARU UNTUK PICKUP POINTS ---
+function* handleFetchPickupPoints() {
+    try {
+        const response = yield call(api.get, '/public/pickup-points');
+        yield put(fetchPickupPointsSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchPickupPointsFailure(error.response?.data?.message || 'Gagal mengambil data titik jemput.'));
+    }
+}
+
+function* handleCreatePickupPoint(action) {
+    try {
+        const { pointData, closeModal } = action.payload;
+        yield call(api.post, '/admin/pickup-points', pointData);
+        yield put(createPickupPointSuccess());
+        toast.success('Titik jemput berhasil ditambahkan.');
+        yield put(fetchPickupPointsRequest());
+        closeModal();
+    } catch (error) {
+        yield put(createPickupPointFailure(error.response?.data?.message || 'Gagal menambah titik jemput.'));
+    }
+}
+
+function* handleUpdatePickupPoint(action) {
+    try {
+        const { pointId, pointData, closeModal } = action.payload;
+        yield call(api.put, `/admin/pickup-points/${pointId}`, pointData);
+        yield put(updatePickupPointSuccess());
+        toast.success('Titik jemput berhasil diperbarui.');
+        yield put(fetchPickupPointsRequest());
+        closeModal();
+    } catch (error) {
+        yield put(updatePickupPointFailure(error.response?.data?.message || 'Gagal memperbarui titik jemput.'));
+    }
+}
+
+function* handleDeletePickupPoint(action) {
+    try {
+        const { pointId } = action.payload;
+        yield call(api.delete, `/admin/pickup-points/${pointId}`);
+        yield put(deletePickupPointSuccess());
+        toast.success('Titik jemput berhasil dihapus.');
+        yield put(fetchPickupPointsRequest());
+    } catch (error) {
+        yield put(deletePickupPointFailure(error.response?.data?.message || 'Gagal menghapus titik jemput.'));
+    }
+}
+
+
 function* adminSaga() {
     yield takeLatest(fetchPartnersRequest.type, handleFetchPartners);
+    yield takeLatest(verifyPartnerRequest.type, handleVerifyPartner);
+    yield takeLatest(fetchPartnerDetailRequest.type, handleFetchPartnerDetail);
+    // Tambah listener baru
+    yield takeLatest(fetchPickupPointsRequest.type, handleFetchPickupPoints);
+    yield takeLatest(createPickupPointRequest.type, handleCreatePickupPoint);
+    yield takeLatest(updatePickupPointRequest.type, handleUpdatePickupPoint);
+    yield takeLatest(deletePickupPointRequest.type, handleDeletePickupPoint);
 }
 
 export default adminSaga;

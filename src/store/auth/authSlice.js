@@ -5,6 +5,7 @@ const initialState = {
     user: JSON.parse(localStorage.getItem('user')) || null,
     isAuthenticated: !!localStorage.getItem('token'),
     loading: false,
+    mutationLoading: false,
     error: null,
 };
 
@@ -33,8 +34,23 @@ const authSlice = createSlice({
             localStorage.removeItem('token');
             localStorage.removeItem('user');
         },
+        changePasswordRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        changePasswordSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        changePasswordFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
     },
 });
 
-export const { loginRequest, loginSuccess, loginFailure, logout } = authSlice.actions;
+export const {
+    loginRequest, loginSuccess, loginFailure, logout,
+    changePasswordRequest, changePasswordSuccess, changePasswordFailure
+} = authSlice.actions;
+
 export default authSlice.reducer;

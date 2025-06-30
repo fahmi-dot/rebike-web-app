@@ -1,12 +1,17 @@
 import { call, put, takeLatest } from 'redux-saga/effects';
 import api from '../../api';
+import toast from 'react-hot-toast';
 import {
-    fetchBikesRequest,
-    fetchBikesSuccess,
-    fetchBikesFailure,
-    fetchTransactionsRequest,
-    fetchTransactionsSuccess,
-    fetchTransactionsFailure,
+    fetchBikesRequest, fetchBikesSuccess, fetchBikesFailure,
+    fetchTransactionsRequest, fetchTransactionsSuccess, fetchTransactionsFailure,
+    addBikeRequest, addBikeSuccess, addBikeFailure,
+    confirmTransactionRequest, confirmTransactionSuccess, confirmTransactionFailure,
+    updateBikeRequest, updateBikeSuccess, updateBikeFailure,
+    deleteBikeRequest, deleteBikeSuccess, deleteBikeFailure,
+    fetchFinancialSummaryRequest, fetchFinancialSummarySuccess, fetchFinancialSummaryFailure,
+    updateBikeStatusRequest, updateBikeStatusSuccess, updateBikeStatusFailure,
+    fetchProfileRequest, fetchProfileSuccess, fetchProfileFailure,
+    updateProfileRequest, updateProfileSuccess, updateProfileFailure
 } from './mitraSlice';
 
 function* handleFetchBikes() {
@@ -27,10 +32,120 @@ function* handleFetchTransactions() {
     }
 }
 
+function* handleAddBike(action) {
+    try {
+        const { bikeData, closeModal } = action.payload;
+        const response = yield call(api.post, '/partner/bikes', bikeData);
+        yield put(addBikeSuccess(response.data));
+        toast.success("Motor berhasil ditambahkan!");
+        yield put(fetchBikesRequest());
+        closeModal();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal menambahkan motor.';
+        yield put(addBikeFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleConfirmTransaction(action) {
+    try {
+        const { transactionId, status } = action.payload;
+        yield call(api.post, `/partner/transactions/${transactionId}/confirm`, { status });
+        yield put(confirmTransactionSuccess());
+        toast.success(`Pesanan berhasil ${status === 'CONFIRMED' ? 'diterima' : 'dibatalkan'}.`);
+        yield put(fetchTransactionsRequest());
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mengubah status pesanan.';
+        yield put(confirmTransactionFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleUpdateBike(action) {
+    try {
+        const { bikeId, bikeData, closeModal } = action.payload;
+        yield call(api.put, `/partner/bikes/${bikeId}`, bikeData);
+        yield put(updateBikeSuccess());
+        toast.success("Data motor berhasil diperbarui!");
+        yield put(fetchBikesRequest());
+        closeModal();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal memperbarui data motor.';
+        yield put(updateBikeFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleDeleteBike(action) {
+    try {
+        const { bikeId } = action.payload;
+        yield call(api.delete, `/partner/bikes/${bikeId}`);
+        yield put(deleteBikeSuccess({ bikeId }));
+        toast.success("Motor berhasil dihapus.");
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal menghapus motor.';
+        yield put(deleteBikeFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleFetchFinancialSummary() {
+    try {
+        const response = yield call(api.get, '/partner/financial-summary');
+        yield put(fetchFinancialSummarySuccess(response.data.data));
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mengambil laporan keuangan.';
+        yield put(fetchFinancialSummaryFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleUpdateBikeStatus(action) {
+    try {
+        const { bikeId, status } = action.payload;
+        const response = yield call(api.put, `/partner/bikes/${bikeId}/status`, { status });
+        yield put(updateBikeStatusSuccess(response.data.data));
+        toast.success('Status motor berhasil diubah.');
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mengubah status motor.';
+        yield put(updateBikeStatusFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleFetchProfile() {
+    try {
+        const response = yield call(api.get, '/partner/bank-info');
+        yield put(fetchProfileSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchProfileFailure(error.response?.data?.message || 'Gagal mengambil data profil.'));
+    }
+}
+
+function* handleUpdateProfile(action) {
+    try {
+        const response = yield call(api.put, '/partner/bank-info', action.payload.profileData);
+        yield put(updateProfileSuccess(response.data.data));
+        toast.success('Informasi bank berhasil diperbarui!');
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal memperbarui profil.';
+        yield put(updateProfileFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
 
 function* mitraSaga() {
     yield takeLatest(fetchBikesRequest.type, handleFetchBikes);
     yield takeLatest(fetchTransactionsRequest.type, handleFetchTransactions);
+    yield takeLatest(addBikeRequest.type, handleAddBike);
+    yield takeLatest(confirmTransactionRequest.type, handleConfirmTransaction);
+    yield takeLatest(updateBikeRequest.type, handleUpdateBike);
+    yield takeLatest(deleteBikeRequest.type, handleDeleteBike);
+    yield takeLatest(fetchFinancialSummaryRequest.type, handleFetchFinancialSummary);
+    yield takeLatest(updateBikeStatusRequest.type, handleUpdateBikeStatus);
+    yield takeLatest(fetchProfileRequest.type, handleFetchProfile);
+    yield takeLatest(updateProfileRequest.type, handleUpdateProfile);
 }
 
 export default mitraSaga;

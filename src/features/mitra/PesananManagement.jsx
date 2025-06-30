@@ -1,15 +1,32 @@
 import Card from "../../components/ui/Card";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchTransactionsRequest } from "../../store/mitra/mitraSlice";
+import {
+  fetchTransactionsRequest,
+  confirmTransactionRequest,
+} from "../../store/mitra/mitraSlice";
 
 export default function PesananManagement() {
   const dispatch = useDispatch();
-  const { transactions, loading, error } = useSelector((state) => state.mitra);
+  const { transactions, loading, mutationLoading } = useSelector(
+    (state) => state.mitra
+  );
 
   useEffect(() => {
     dispatch(fetchTransactionsRequest());
   }, [dispatch]);
+
+  const handleConfirm = (transactionId, status) => {
+    if (
+      window.confirm(
+        `Anda yakin ingin ${
+          status === "CONFIRMED" ? "menerima" : "menolak"
+        } pesanan ini?`
+      )
+    ) {
+      dispatch(confirmTransactionRequest({ transactionId, status }));
+    }
+  };
 
   const getStatusChip = (status) => {
     switch (status) {
@@ -33,9 +50,8 @@ export default function PesananManagement() {
       </h3>
 
       {loading && <p>Loading pesanan...</p>}
-      {error && <p className="text-red-500">{error}</p>}
 
-      {!loading && !error && (
+      {!loading && (
         <div className="overflow-x-auto rounded-lg border border-slate-200">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50">
@@ -74,10 +90,22 @@ export default function PesananManagement() {
                   <td className="p-3">
                     {trx.bookingStatus === "PENDING" && (
                       <>
-                        <button className="text-teal-600 hover:text-teal-800 text-xs font-semibold">
+                        <button
+                          onClick={() =>
+                            handleConfirm(trx.transactionID, "CONFIRMED")
+                          }
+                          disabled={mutationLoading}
+                          className="text-teal-600 hover:text-teal-800 text-xs font-semibold disabled:text-slate-400 disabled:cursor-not-allowed"
+                        >
                           Terima
                         </button>
-                        <button className="text-red-600 hover:text-red-800 ml-2 text-xs font-semibold">
+                        <button
+                          onClick={() =>
+                            handleConfirm(trx.transactionID, "CANCELLED")
+                          }
+                          disabled={mutationLoading}
+                          className="text-red-600 hover:text-red-800 ml-2 text-xs font-semibold disabled:text-slate-400 disabled:cursor-not-allowed"
+                        >
                           Tolak
                         </button>
                       </>
