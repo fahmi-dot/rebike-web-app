@@ -10,15 +10,18 @@ import PartnerDetailModal from "./PartnerDetailModal";
 
 export default function UserManagement() {
   const dispatch = useDispatch();
-  const { partners, loading, mutationLoading } = useSelector(
+
+  const { partners, pagination, loading, mutationLoading } = useSelector(
     (state) => state.admin
   );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const dataLimit = 10;
 
   useEffect(() => {
-    dispatch(fetchPartnersRequest());
-  }, [dispatch]);
+    dispatch(fetchPartnersRequest({ page: currentPage, limit: dataLimit }));
+  }, [dispatch, currentPage]);
 
   const handleVerifyClick = (partnerId, isVerified) => {
     if (
@@ -37,14 +40,26 @@ export default function UserManagement() {
     setIsModalOpen(true);
   };
 
+  const handleNextPage = () => {
+    if (currentPage < pagination.totalPages - 1) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 0) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
   return (
     <>
       <Card>
         <h3 className="font-semibold mb-4 text-slate-800">Daftar Mitra</h3>
 
-        {loading && <p>Loading data mitra...</p>}
+        {loading && currentPage === 0 && <p>Memuat data mitra...</p>}
 
-        {!loading && (
+        {!loading || currentPage > 0 ? (
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-sm text-left">
               <thead className="bg-slate-50">
@@ -78,7 +93,7 @@ export default function UserManagement() {
                           : "Menunggu Verifikasi"}
                       </span>
                     </td>
-                    <td className="p-3">
+                    <td className="p-3 whitespace-nowrap">
                       {!partner.isVerified ? (
                         <button
                           onClick={() => handleVerifyClick(partner.id, true)}
@@ -107,6 +122,32 @@ export default function UserManagement() {
                 ))}
               </tbody>
             </table>
+          </div>
+        ) : null}
+
+        {pagination.totalPages > 1 && (
+          <div className="flex justify-between items-center mt-4 text-sm">
+            <span className="text-slate-600">
+              Halaman <strong>{pagination.page + 1}</strong> dari{" "}
+              <strong>{pagination.totalPages}</strong> (Total:{" "}
+              {pagination.totalElements} Mitra)
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={handlePrevPage}
+                disabled={currentPage === 0 || loading}
+                className="px-3 py-1 border rounded-md disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+              >
+                Sebelumnya
+              </button>
+              <button
+                onClick={handleNextPage}
+                disabled={currentPage >= pagination.totalPages - 1 || loading}
+                className="px-3 py-1 border rounded-md disabled:opacity-50 disabled:cursor-not-allowed bg-white"
+              >
+                Berikutnya
+              </button>
+            </div>
           </div>
         )}
       </Card>

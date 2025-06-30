@@ -13,9 +13,10 @@ import {
     processPayoutRequest, processPayoutSuccess, processPayoutFailure,
 } from './adminSlice';
 
-function* handleFetchPartners() {
+function* handleFetchPartners(action) {
     try {
-        const response = yield call(api.get, '/admin/partners');
+        const { page = 0, limit = 10 } = action.payload || {};
+        const response = yield call(api.get, `/admin/partners?page=${page}&limit=${limit}`);
         yield put(fetchPartnersSuccess(response.data.data));
     } catch (error) {
         yield put(fetchPartnersFailure(error.response?.data?.message || 'Gagal mengambil data mitra.'));

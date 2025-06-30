@@ -11,15 +11,32 @@ const initialState = {
     error: null,
     allPayouts: [],
     payoutsLoading: false,
+    pagination: {
+        page: 0,
+        limit: 10,
+        totalPages: 0,
+        totalElements: 0,
+    },
 };
 
 const adminSlice = createSlice({
     name: 'admin',
     initialState,
     reducers: {
-        // ... (reducers partner yang sudah ada) ...
-        fetchPartnersRequest: (state) => { state.loading = true; },
-        fetchPartnersSuccess: (state, action) => { state.loading = false; state.partners = action.payload; },
+        // eslint-disable-next-line no-unused-vars
+        fetchPartnersRequest: (state, action) => {
+            state.loading = true;
+        },
+        fetchPartnersSuccess: (state, action) => {
+            state.loading = false;
+            state.partners = action.payload.data;
+            state.pagination = {
+                page: action.payload.page,
+                limit: action.payload.limit,
+                totalPages: action.payload.totalPages,
+                totalElements: action.payload.totalElements,
+            };
+        },
         fetchPartnersFailure: (state, action) => { state.loading = false; state.error = action.payload; },
         verifyPartnerRequest: (state) => { state.mutationLoading = true; state.error = null; },
         verifyPartnerSuccess: (state) => { state.mutationLoading = false; },

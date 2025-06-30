@@ -17,6 +17,10 @@ import TransactionManagement from "./features/admin/TransactionManagement.jsx";
 import ContentManagement from "./features/admin/ContentManagement.jsx";
 import FinanceManagement from "./features/admin/FinanceManagement.jsx";
 
+// --- HALAMAN BARU DI-IMPORT ---
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
+import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
+
 function App() {
   return (
     <Routes>
@@ -24,6 +28,10 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/login/mitra" element={<MitraLoginPage />} />
       <Route path="/login/admin" element={<AdminLoginPage />} />
+
+      {/* --- RUTE BARU DITAMBAHKAN --- */}
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
       <Route
         path="/mitra/*"

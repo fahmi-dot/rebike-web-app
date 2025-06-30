@@ -1,7 +1,9 @@
 import { call, put, takeLatest } from 'redux-saga/effects';
 import {
     loginSuccess, loginFailure, loginRequest,
-    changePasswordRequest, changePasswordSuccess, changePasswordFailure
+    changePasswordRequest, changePasswordSuccess, changePasswordFailure,
+    forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
+    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure
 } from './authSlice';
 import api from '../../api';
 import { jwtDecode } from 'jwt-decode';
@@ -11,7 +13,6 @@ function* handleLogin(action) {
     try {
         const response = yield call(api.post, '/auth/login', action.payload.credentials);
         const token = response.data.data.token;
-
         localStorage.setItem('token', token);
         const decodedUser = jwtDecode(token);
         const user = {
@@ -19,17 +20,11 @@ function* handleLogin(action) {
             roles: decodedUser.roles,
         };
         localStorage.setItem('user', JSON.stringify(user));
-
         yield put(loginSuccess({ token, user }));
-
     } catch (error) {
-        let errorMessage = 'Terjadi kesalahan pada server.';
-        if (error.response) {
-            errorMessage = error.response.data.message || 'Kredensial tidak valid. Silakan coba lagi.';
-        } else if (error.request) {
-            errorMessage = 'Tidak dapat terhubung ke server. Pastikan backend berjalan dan coba lagi.';
-        }
+        const errorMessage = error.response?.data?.message || 'Kredensial tidak valid atau terjadi kesalahan.';
         yield put(loginFailure(errorMessage));
+        toast.error(errorMessage);
     }
 }
 
@@ -45,10 +40,41 @@ function* handleChangePassword(action) {
     }
 }
 
+// --- SAGA BARU UNTUK LUPA PASSWORD ---
+function* handleForgotPassword(action) {
+    try {
+        const { email, onComplete } = action.payload;
+        yield call(api.post, '/auth/forgot-password', { email });
+        yield put(forgotPasswordSuccess());
+        if (onComplete) onComplete();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mengirim email reset.';
+        yield put(forgotPasswordFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
+function* handleResetPassword(action) {
+    try {
+        const { token, newPassword, onComplete } = action.payload;
+        yield call(api.post, '/auth/reset-password', { token, newPassword });
+        yield put(resetPasswordSuccess());
+        toast.success('Password berhasil direset! Silakan login kembali.');
+        if (onComplete) onComplete();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Gagal mereset password. Token mungkin tidak valid atau kedaluwarsa.';
+        yield put(resetPasswordFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+// ------------------------------------
 
 function* authSaga() {
     yield takeLatest(loginRequest.type, handleLogin);
     yield takeLatest(changePasswordRequest.type, handleChangePassword);
+    // --- DAFTARKAN SAGA BARU ---
+    yield takeLatest(forgotPasswordRequest.type, handleForgotPassword);
+    yield takeLatest(resetPasswordRequest.type, handleResetPassword);
 }
 
 export default authSaga;

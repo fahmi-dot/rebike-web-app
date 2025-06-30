@@ -45,12 +45,37 @@ const authSlice = createSlice({
             state.mutationLoading = false;
             state.error = action.payload;
         },
+        // --- LOGIKA BARU UNTUK LUPA PASSWORD ---
+        forgotPasswordRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        forgotPasswordSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        forgotPasswordFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
+        resetPasswordRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        resetPasswordSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        resetPasswordFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
     },
 });
 
 export const {
     loginRequest, loginSuccess, loginFailure, logout,
-    changePasswordRequest, changePasswordSuccess, changePasswordFailure
+    changePasswordRequest, changePasswordSuccess, changePasswordFailure,
+    forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
+    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure
 } = authSlice.actions;
 
 export default authSlice.reducer;
