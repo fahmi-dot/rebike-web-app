@@ -43,7 +43,6 @@ export default function ContentManagement() {
         })
       );
     } else {
-      // Create
       dispatch(
         createPickupPointRequest({ pointData, closeModal: handleCloseModal })
       );

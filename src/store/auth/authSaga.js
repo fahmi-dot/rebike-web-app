@@ -3,7 +3,8 @@ import {
     loginSuccess, loginFailure, loginRequest,
     changePasswordRequest, changePasswordSuccess, changePasswordFailure,
     forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
-    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure
+    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure,
+    registerRequest, registerSuccess, registerFailure
 } from './authSlice';
 import api from '../../api';
 import { jwtDecode } from 'jwt-decode';
@@ -67,14 +68,28 @@ function* handleResetPassword(action) {
         toast.error(errorMessage);
     }
 }
-// ------------------------------------
+
+function* handleRegister(action) {
+    try {
+        const { userData, onComplete } = action.payload;
+        // Endpoint diasumsikan '/auth/register/partner', sesuaikan jika perlu
+        yield call(api.post, '/auth/register/partner', userData);
+        yield put(registerSuccess());
+        toast.success('Registrasi berhasil! Silakan login.');
+        if (onComplete) onComplete();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Registrasi gagal, periksa kembali data Anda.';
+        yield put(registerFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
 
 function* authSaga() {
     yield takeLatest(loginRequest.type, handleLogin);
     yield takeLatest(changePasswordRequest.type, handleChangePassword);
-    // --- DAFTARKAN SAGA BARU ---
     yield takeLatest(forgotPasswordRequest.type, handleForgotPassword);
     yield takeLatest(resetPasswordRequest.type, handleResetPassword);
+    yield takeLatest(registerRequest.type, handleRegister);
 }
 
 export default authSaga;

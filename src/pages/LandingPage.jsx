@@ -1,33 +1,75 @@
-import { Link } from "react-router-dom";
+// src/pages/LandingPage.jsx
+
+import { useState } from "react";
 import LandingLayout from "../components/layout/LandingLayout";
 import Card from "../components/ui/Card";
+import MitraLoginModal from "../components/auth/MitraLoginModal"; // Import modal
 
 export default function LandingPage() {
+  // Tambahkan state untuk kontrol modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleOpenLoginModal = () => setIsModalOpen(true);
+  const handleCloseLoginModal = () => setIsModalOpen(false);
+
+  const popularLocations = [
+    { name: "Alun-Alun Kota Malang", color: "bg-orange-500" },
+    { name: "Stasiun Malang Kota Lama", color: "bg-teal-500" },
+    { name: "Stasiun Blimbing", color: "bg-orange-500" },
+    { name: "Universitas Brawijaya", color: "bg-teal-500" },
+    { name: "Mall Dinoyo City", color: "bg-orange-500" },
+    { name: "Universitas Muhammadiyah", color: "bg-teal-500" },
+  ];
+
   return (
-    <LandingLayout>
+    // Pass fungsi handleOpenLoginModal ke LandingLayout -> Header
+    <LandingLayout onLoginClick={handleOpenLoginModal}>
       {/* Hero Section */}
       <section
         id="hero"
-        className="min-h-screen bg-cover bg-center flex items-center justify-center pt-16"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1599818390827-2b73c47a6431?q=80&w=2070&auto=format&fit=crop')`,
-        }}
+        className="min-h-screen bg-white flex items-center pt-24 md:pt-16"
       >
-        <div className="absolute inset-0 bg-black/50"></div>
-        <div className="relative text-center text-white p-4">
-          <h1 className="text-4xl md:text-6xl font-extrabold mb-4 font-poppins">
-            Sewa Motor di Malang Lebih Mudah.
-          </h1>
-          <p className="text-lg md:text-xl max-w-2xl mx-auto mb-8">
-            Temukan ratusan pilihan motor dari mitra terpercaya. Pesan cepat,
-            liburan tenang.
-          </p>
-          <a
-            href="#download-app"
-            className="bg-brand-primary hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg shadow-md"
-          >
-            Download Aplikasi
-          </a>
+        <div className="container mx-auto px-6 flex flex-col-reverse md:flex-row items-center gap-8">
+          {/* Left Column: Text Content */}
+          <div className="md:w-1/2 lg:w-5/12 text-center md:text-left">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mb-4 font-poppins leading-tight">
+              Sewa Motor di Malang Lebih Mudah
+            </h1>
+            <p className="text-lg text-slate-600 max-w-lg mx-auto md:mx-0 mb-8">
+              Temukan ratusan pilihan motor berkualitas dari mitra terpercaya
+              kami, siap mengantar Anda menjelajahi keindahan Malang dan
+              sekitarnya. Dengan proses pemesanan yang cepat dan mudah melalui
+              aplikasi, liburan Anda dijamin tenang dan penuh kebebasan.
+            </p>
+            <div className="flex justify-center md:justify-start gap-4">
+              <a
+                href="#download-app"
+                className="bg-brand-primary hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition shadow-md"
+              >
+                Download Aplikasi
+              </a>
+              <button
+                onClick={handleOpenLoginModal}
+                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-lg transition shadow-md"
+              >
+                Jadi Mitra
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Image */}
+          <div className="md:w-1/2 lg:w-7/12">
+            <img
+              src="https://i.ibb.co/2FpP4gC/three-motorcycles.png"
+              alt="Aneka pilihan motor sewa di Malang"
+              className="w-full h-auto"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src =
+                  "https://placehold.co/800x600/e2e8f0/e2e8f0?text=Image";
+              }}
+            />
+          </div>
         </div>
       </section>
 
@@ -130,6 +172,41 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Popular Locations Section */}
+      <section id="popular-locations" className="py-20 bg-slate-50">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-3xl font-bold mb-2">
+            Tersedia di Lokasi Populer
+          </h2>
+          <p className="text-slate-500 mb-12 max-w-2xl mx-auto">
+            Jemput motormu dengan mudah di titik-titik strategis Kota Malang.
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-4">
+            {popularLocations.map((location) => (
+              <a
+                key={location.name}
+                href="#"
+                className={`${location.color} text-white font-semibold py-2 px-5 rounded-full shadow-md hover:opacity-90 transition-opacity flex items-center gap-2`}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                {location.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Partner CTA */}
       <section id="partner-cta" className="py-20 bg-brand-primary text-white">
         <div className="container mx-auto px-6 text-center">
@@ -138,12 +215,13 @@ export default function LandingPage() {
             Kembangkan bisnis Anda bersama kami. Jangkau ribuan pelanggan baru
             dan kelola usaha Anda dengan lebih mudah.
           </p>
-          <Link
-            to="/login"
+          {/* Tombol ini juga sekarang membuka modal */}
+          <button
+            onClick={handleOpenLoginModal}
             className="bg-white text-brand-primary hover:bg-slate-100 font-bold py-3 px-8 rounded-lg transition text-lg shadow-md"
           >
             Daftar Sebagai Mitra
-          </Link>
+          </button>
         </div>
       </section>
 
@@ -193,6 +271,9 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* RENDER MODAL DI SINI */}
+      <MitraLoginModal isOpen={isModalOpen} onClose={handleCloseLoginModal} />
     </LandingLayout>
   );
 }

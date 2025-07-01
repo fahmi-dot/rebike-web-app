@@ -1,43 +1,102 @@
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-import { logout } from "../../store/auth/authSlice";
+// src/components/layout/DashboardLayout.jsx
 
-const Sidebar = ({ navItems, panelType }) => (
-  <aside
-    id={`${panelType}-sidebar`}
-    className={`w-64 flex-shrink-0 p-4 ${
-      panelType === "admin" ? "bg-slate-800 text-white" : "bg-card-bg shadow-lg"
-    }`}
-  >
-    <div
-      className={`text-2xl font-extrabold font-poppins mb-6 border-b pb-4 ${
-        panelType === "admin"
-          ? "text-white border-slate-700"
-          : "text-brand-primary"
-      }`}
-    >
-      Rebike{" "}
-      {panelType === "admin" && (
-        <span className="text-xs text-teal-400 font-normal">ADMIN</span>
-      )}
-    </div>
-    <nav className="space-y-2">
-      {navItems.map((item) => (
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../../store/auth/authSlice";
+import { LogOut, MoreHorizontal, Bell, User } from "lucide-react";
+
+// Komponen Sidebar (Tidak ada perubahan)
+const Sidebar = ({ navItems }) => {
+  const { user } = useSelector((state) => state.auth);
+  // eslint-disable-next-line no-unused-vars
+  const basePath = user?.roles?.includes("ROLE_PARTNER") ? "/mitra" : "/admin";
+
+  const renderNavSection = (title, items) => (
+    <div>
+      <p className="px-4 pt-4 pb-2 text-xs font-semibold uppercase text-slate-400">
+        {title}
+      </p>
+      {items.map((item) => (
         <NavLink
           key={item.path}
           to={item.path}
-          end
-          className={({ isActive }) =>
-            `sidebar-link ${isActive ? "active" : ""}`
-          }
+          end={item.path.endsWith("dashboard")}
+          className="sidebar-link"
         >
-          {item.icon} {item.name}
+          <item.icon size={20} className="text-slate-500" />
+          <span>{item.name}</span>
         </NavLink>
       ))}
-    </nav>
-  </aside>
-);
+    </div>
+  );
 
+  return (
+    <aside className="w-72 bg-white border-r border-slate-200 flex flex-col">
+      <div className="flex items-center justify-between p-4 border-b border-slate-200">
+        <div className="flex items-center gap-2">
+          <img src="/vite.svg" alt="Rebike Logo" className="h-8 w-8" />
+          <span className="text-xl font-bold text-brand-primary">ReBike</span>
+        </div>
+        <button className="relative text-slate-500 hover:text-slate-800">
+          <Bell size={22} />
+          <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+      </div>
+      <div className="p-4">
+        <p className="text-xs font-semibold uppercase text-slate-400 mb-2">
+          Account
+        </p>
+        <div className="flex items-center gap-3 p-2 border border-slate-300 rounded-lg bg-slate-50">
+          <img
+            src={`https://ui-avatars.com/api/?name=${
+              user?.username || "A"
+            }&background=c7d2fe&color=4338ca`}
+            alt="User Avatar"
+            className="w-9 h-9 rounded-full"
+          />
+          <div className="flex-grow">
+            <p className="font-semibold text-sm text-slate-800">
+              {user?.username || "Admin"}
+            </p>
+          </div>
+          <span className="text-xs font-medium bg-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full">
+            {user?.roles?.includes("ROLE_PARTNER") ? "Mitra" : "Admin"}
+          </span>
+        </div>
+      </div>
+      <nav className="flex-grow">
+        {navItems.navigate && renderNavSection("Navigate", navItems.navigate)}
+        {navItems.account && renderNavSection("Account", navItems.account)}
+        {navItems.subscriptions &&
+          renderNavSection("Subscriptions", navItems.subscriptions)}
+      </nav>
+      <div className="p-4 border-t border-slate-200">
+        <div className="flex items-center gap-3">
+          <img
+            src={`https://ui-avatars.com/api/?name=${
+              user?.username || "A"
+            }&background=c7d2fe&color=4338ca`}
+            alt="User Avatar"
+            className="w-10 h-10 rounded-full"
+          />
+          <div className="flex-grow">
+            <p className="font-semibold text-sm text-slate-800">
+              {user?.username || "Admin"}
+            </p>
+            <p className="text-xs text-slate-500">
+              {user?.username || "admin"}@example.com
+            </p>
+          </div>
+          <button className="text-slate-500 hover:text-slate-800">
+            <MoreHorizontal size={20} />
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+// Komponen PanelHeader dengan tombol Logout
 const PanelHeader = ({ title }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -48,35 +107,43 @@ const PanelHeader = ({ title }) => {
   };
 
   return (
-    <header className="bg-card-bg p-4 border-b flex justify-between items-center shadow-sm">
-      <h1 className="text-xl font-semibold text-slate-800">{title}</h1>
-      <div>
-        <button
-          onClick={handleLogout}
-          className="text-sm text-slate-600 hover:text-brand-primary font-semibold transition"
-        >
-          Logout
-        </button>
-      </div>
+    <header className="bg-white p-4 border-b border-slate-200 flex justify-between items-center shadow-sm">
+      <h2 className="text-2xl font-semibold text-text-dark">{title}</h2>
+      <button
+        onClick={handleLogout}
+        className="text-sm text-slate-600 hover:text-danger font-semibold transition flex items-center gap-2 bg-slate-100 hover:bg-red-100 px-3 py-2 rounded-lg"
+      >
+        <LogOut size={16} />
+        <span>Logout</span>
+      </button>
     </header>
   );
 };
 
-export default function DashboardLayout({ navItems, panelType }) {
+// Komponen Utama Layout (SUDAH DIPERBAIKI)
+export default function DashboardLayout({ navItems }) {
   const location = useLocation();
+  const currentPath = location.pathname;
 
-  // Logika yang lebih tangguh untuk menemukan item navigasi yang aktif
-  const currentNavItem =
-    navItems.find((item) => location.pathname.startsWith(item.path)) ||
-    navItems[0];
+  const getPageTitle = () => {
+    const allNavItems = [
+      ...(navItems.navigate || []),
+      ...(navItems.account || []),
+      ...(navItems.subscriptions || []),
+    ];
+    const currentNavItem = allNavItems.find((item) =>
+      currentPath.startsWith(item.path)
+    );
+    return currentNavItem ? currentNavItem.name : "Dashboard";
+  };
 
-  // Pastikan pageTitle tidak menyebabkan error jika currentNavItem tidak ditemukan
-  const pageTitle = currentNavItem ? currentNavItem.name : "Dashboard";
+  const pageTitle = getPageTitle();
 
   return (
-    <div className="flex h-screen bg-panel-bg">
-      <Sidebar navItems={navItems} panelType={panelType} />
-      <div className="flex-1 flex flex-col">
+    <div className="flex h-screen bg-background-panel">
+      <Sidebar navItems={navItems} />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Baris ini sudah diaktifkan kembali */}
         <PanelHeader title={pageTitle} />
         <main className="flex-1 p-6 overflow-y-auto">
           <Outlet />

@@ -68,6 +68,17 @@ const authSlice = createSlice({
             state.mutationLoading = false;
             state.error = action.payload;
         },
+        registerRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        registerSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        registerFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
     },
 });
 
@@ -75,7 +86,8 @@ export const {
     loginRequest, loginSuccess, loginFailure, logout,
     changePasswordRequest, changePasswordSuccess, changePasswordFailure,
     forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
-    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure
+    resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure,
+    registerRequest, registerSuccess, registerFailure
 } = authSlice.actions;
 
 export default authSlice.reducer;
