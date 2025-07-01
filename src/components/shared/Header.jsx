@@ -41,7 +41,7 @@ export default function Header({ onLoginClick }) {
             onClick={onLoginClick}
             className="text-brand-primary border border-brand-primary hover:bg-teal-50 px-4 py-2 rounded-lg text-sm font-semibold transition"
           >
-            Login Mitra / Admin
+            Login Mitra
           </button>
         </div>
       </nav>

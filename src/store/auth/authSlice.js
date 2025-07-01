@@ -7,6 +7,10 @@ const initialState = {
     loading: false,
     mutationLoading: false,
     error: null,
+    forgotPasswordSuccess: false,
+    resetPasswordSuccess: false,
+    registerSuccess: false,
+    verifySuccess: false,
 };
 
 const authSlice = createSlice({
@@ -45,13 +49,14 @@ const authSlice = createSlice({
             state.mutationLoading = false;
             state.error = action.payload;
         },
-        // --- LOGIKA BARU UNTUK LUPA PASSWORD ---
         forgotPasswordRequest: (state) => {
             state.mutationLoading = true;
             state.error = null;
+            state.forgotPasswordSuccess = false;
         },
         forgotPasswordSuccess: (state) => {
             state.mutationLoading = false;
+            state.forgotPasswordSuccess = true;
         },
         forgotPasswordFailure: (state, action) => {
             state.mutationLoading = false;
@@ -60,9 +65,11 @@ const authSlice = createSlice({
         resetPasswordRequest: (state) => {
             state.mutationLoading = true;
             state.error = null;
+            state.resetPasswordSuccess = false;
         },
         resetPasswordSuccess: (state) => {
             state.mutationLoading = false;
+            state.resetPasswordSuccess = true;
         },
         resetPasswordFailure: (state, action) => {
             state.mutationLoading = false;
@@ -79,6 +86,17 @@ const authSlice = createSlice({
             state.mutationLoading = false;
             state.error = action.payload;
         },
+        verifyEmailRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        verifyEmailSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        verifyEmailFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
     },
 });
 
@@ -87,7 +105,8 @@ export const {
     changePasswordRequest, changePasswordSuccess, changePasswordFailure,
     forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
     resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure,
-    registerRequest, registerSuccess, registerFailure
+    registerRequest, registerSuccess, registerFailure,
+    verifyEmailRequest, verifyEmailSuccess, verifyEmailFailure,
 } = authSlice.actions;
 
 export default authSlice.reducer;

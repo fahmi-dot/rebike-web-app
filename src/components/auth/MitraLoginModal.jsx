@@ -1,5 +1,3 @@
-// src/components/auth/MitraLoginModal.jsx
-
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -36,12 +34,10 @@ const MitraLoginModal = ({ isOpen, onClose }) => {
       className="fixed inset-0 bg-black/60 z-50 flex justify-center items-center p-4 transition-opacity duration-300"
       onClick={onClose}
     >
-      {/* KONTEN MODAL BARU DENGAN DUA KOLOM */}
       <div
         className="relative bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden grid grid-cols-1 md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Tombol Close */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition z-10"
@@ -49,16 +45,12 @@ const MitraLoginModal = ({ isOpen, onClose }) => {
           <X size={24} />
         </button>
 
-        {/* Kolom Kiri - Logo */}
         <div className="hidden md:flex flex-col items-center justify-center bg-brand-inset p-12">
           <img src="/vite.svg" alt="ReBike Logo" className="w-48 h-auto" />
-          {/* Jika Anda punya logo versi teks, bisa ditambahkan di bawahnya */}
         </div>
 
-        {/* Kolom Kanan - Form */}
         <div className="p-8 sm:p-10">
           <div className="flex flex-col items-center md:items-start mb-6 text-center md:text-left">
-            {/* Logo untuk tampilan mobile */}
             <img
               src="/vite.svg"
               alt="ReBike Logo"
@@ -91,12 +83,20 @@ const MitraLoginModal = ({ isOpen, onClose }) => {
               />
             </div>
             <div>
-              <label
-                htmlFor="password"
-                className="block text-slate-700 text-sm font-bold mb-1"
-              >
-                *password
-              </label>
+              <div className="flex justify-between items-center mb-1">
+                <label
+                  htmlFor="password"
+                  className="block text-slate-700 text-sm font-bold"
+                >
+                  *password
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs text-brand-primary hover:underline font-semibold"
+                >
+                  Lupa Password?
+                </Link>
+              </div>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -115,13 +115,7 @@ const MitraLoginModal = ({ isOpen, onClose }) => {
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              {error ? (
-                <p className="text-red-500 text-xs mt-1">{error}</p>
-              ) : (
-                <p className="text-red-500 text-xs italic mt-1">
-                  *password must 8 character
-                </p>
-              )}
+              {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
             </div>
 
             <button

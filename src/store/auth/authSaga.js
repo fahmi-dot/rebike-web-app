@@ -4,7 +4,8 @@ import {
     changePasswordRequest, changePasswordSuccess, changePasswordFailure,
     forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
     resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure,
-    registerRequest, registerSuccess, registerFailure
+    registerRequest, registerSuccess, registerFailure,
+    verifyEmailRequest, verifyEmailSuccess, verifyEmailFailure
 } from './authSlice';
 import api from '../../api';
 import { jwtDecode } from 'jwt-decode';
@@ -41,7 +42,6 @@ function* handleChangePassword(action) {
     }
 }
 
-// --- SAGA BARU UNTUK LUPA PASSWORD ---
 function* handleForgotPassword(action) {
     try {
         const { email, onComplete } = action.payload;
@@ -57,13 +57,16 @@ function* handleForgotPassword(action) {
 
 function* handleResetPassword(action) {
     try {
-        const { token, newPassword, onComplete } = action.payload;
-        yield call(api.post, '/auth/reset-password', { token, newPassword });
+        const { email, otp, password, onComplete } = action.payload;
+        yield call(api.post, '/auth/reset-password', {
+            token: email,
+            newPassword: `${otp}:${password}`
+        });
         yield put(resetPasswordSuccess());
         toast.success('Password berhasil direset! Silakan login kembali.');
         if (onComplete) onComplete();
     } catch (error) {
-        const errorMessage = error.response?.data?.message || 'Gagal mereset password. Token mungkin tidak valid atau kedaluwarsa.';
+        const errorMessage = error.response?.data?.message || 'Gagal mereset password.';
         yield put(resetPasswordFailure(errorMessage));
         toast.error(errorMessage);
     }
@@ -72,7 +75,6 @@ function* handleResetPassword(action) {
 function* handleRegister(action) {
     try {
         const { userData, onComplete } = action.payload;
-        // Endpoint diasumsikan '/auth/register/partner', sesuaikan jika perlu
         yield call(api.post, '/auth/register/partner', userData);
         yield put(registerSuccess());
         toast.success('Registrasi berhasil! Silakan login.');
@@ -84,12 +86,26 @@ function* handleRegister(action) {
     }
 }
 
+function* handleVerifyEmail(action) {
+    try {
+        const { email, otp, onComplete } = action.payload;
+        yield call(api.post, '/auth/verify-email', { email, otp });
+        yield put(verifyEmailSuccess());
+        if (onComplete) onComplete();
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || 'Verifikasi gagal.';
+        yield put(verifyEmailFailure(errorMessage));
+        toast.error(errorMessage);
+    }
+}
+
 function* authSaga() {
     yield takeLatest(loginRequest.type, handleLogin);
     yield takeLatest(changePasswordRequest.type, handleChangePassword);
     yield takeLatest(forgotPasswordRequest.type, handleForgotPassword);
     yield takeLatest(resetPasswordRequest.type, handleResetPassword);
     yield takeLatest(registerRequest.type, handleRegister);
+    yield takeLatest(verifyEmailRequest.type, handleVerifyEmail);
 }
 
 export default authSaga;

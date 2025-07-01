@@ -1,8 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
-import MitraLoginPage from "./pages/auth/MitraLoginPage.jsx";
 import AdminLoginPage from "./pages/auth/AdminLoginPage.jsx";
+import MitraLoginPage from "./pages/auth/MitraLoginPage.jsx";
+import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
 import MitraPanel from "./pages/MitraPanel.jsx";
 import AdminPanel from "./pages/AdminPanel.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
@@ -16,7 +17,6 @@ import UserManagement from "./features/admin/UserManagement.jsx";
 import TransactionManagement from "./features/admin/TransactionManagement.jsx";
 import ContentManagement from "./features/admin/ContentManagement.jsx";
 import FinanceManagement from "./features/admin/FinanceManagement.jsx";
-
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
 import RegisterPage from "./pages/auth/RegisterPage.jsx";
@@ -29,8 +29,9 @@ function App() {
       <Route path="/login/mitra" element={<MitraLoginPage />} />
       <Route path="/login/admin" element={<AdminLoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route
         path="/mitra/*"

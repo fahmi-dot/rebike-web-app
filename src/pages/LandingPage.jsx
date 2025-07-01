@@ -1,12 +1,9 @@
-// src/pages/LandingPage.jsx
-
 import { useState } from "react";
 import LandingLayout from "../components/layout/LandingLayout";
 import Card from "../components/ui/Card";
-import MitraLoginModal from "../components/auth/MitraLoginModal"; // Import modal
+import MitraLoginModal from "../components/auth/MitraLoginModal";
 
 export default function LandingPage() {
-  // Tambahkan state untuk kontrol modal
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenLoginModal = () => setIsModalOpen(true);
@@ -22,15 +19,12 @@ export default function LandingPage() {
   ];
 
   return (
-    // Pass fungsi handleOpenLoginModal ke LandingLayout -> Header
     <LandingLayout onLoginClick={handleOpenLoginModal}>
-      {/* Hero Section */}
       <section
         id="hero"
         className="min-h-screen bg-white flex items-center pt-24 md:pt-16"
       >
         <div className="container mx-auto px-6 flex flex-col-reverse md:flex-row items-center gap-8">
-          {/* Left Column: Text Content */}
           <div className="md:w-1/2 lg:w-5/12 text-center md:text-left">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-900 mb-4 font-poppins leading-tight">
               Sewa Motor di Malang Lebih Mudah
@@ -57,7 +51,6 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Column: Image */}
           <div className="md:w-1/2 lg:w-7/12">
             <img
               src="https://i.ibb.co/2FpP4gC/three-motorcycles.png"
@@ -73,7 +66,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Why Choose Us */}
       <section id="why-us" className="py-20 bg-white">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold mb-2">Kenapa Memilih Rebike?</h2>
@@ -118,7 +110,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
       <section id="how-it-works" className="py-20 bg-slate-50">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold mb-2">Bagaimana Rebike Bekerja?</h2>
@@ -172,7 +163,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Popular Locations Section */}
       <section id="popular-locations" className="py-20 bg-slate-50">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold mb-2">
@@ -207,7 +197,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Partner CTA */}
       <section id="partner-cta" className="py-20 bg-brand-primary text-white">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl font-bold mb-4">Punya Usaha Rental Motor?</h2>
@@ -215,7 +204,6 @@ export default function LandingPage() {
             Kembangkan bisnis Anda bersama kami. Jangkau ribuan pelanggan baru
             dan kelola usaha Anda dengan lebih mudah.
           </p>
-          {/* Tombol ini juga sekarang membuka modal */}
           <button
             onClick={handleOpenLoginModal}
             className="bg-white text-brand-primary hover:bg-slate-100 font-bold py-3 px-8 rounded-lg transition text-lg shadow-md"
@@ -225,7 +213,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Download App */}
       <section id="download-app" className="py-20 bg-slate-50">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center gap-12">
@@ -272,7 +259,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* RENDER MODAL DI SINI */}
       <MitraLoginModal isOpen={isModalOpen} onClose={handleCloseLoginModal} />
     </LandingLayout>
   );

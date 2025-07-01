@@ -5,8 +5,10 @@ const initialState = {
     transactions: [],
     profile: null,
     financialSummary: null,
+    revenueTrend: null,
     loading: false,
     summaryLoading: false,
+    trendLoading: false,
     profileLoading: false,
     mutationLoading: false,
     error: null,
@@ -84,6 +86,17 @@ const mitraSlice = createSlice({
         requestPayoutRequest: (state) => { state.mutationLoading = true; },
         requestPayoutSuccess: (state) => { state.mutationLoading = false; },
         requestPayoutFailure: (state, action) => { state.mutationLoading = false; state.error = action.payload; },
+        fetchRevenueTrendRequest: (state) => {
+            state.trendLoading = true;
+        },
+        fetchRevenueTrendSuccess: (state, action) => {
+            state.trendLoading = false;
+            state.revenueTrend = action.payload;
+        },
+        fetchRevenueTrendFailure: (state, action) => {
+            state.trendLoading = false;
+            state.error = action.payload;
+        },
     },
 });
 
@@ -100,6 +113,7 @@ export const {
     updateProfileRequest, updateProfileSuccess, updateProfileFailure,
     fetchPayoutsRequest, fetchPayoutsSuccess, fetchPayoutsFailure,
     requestPayoutRequest, requestPayoutSuccess, requestPayoutFailure,
+    fetchRevenueTrendRequest, fetchRevenueTrendSuccess, fetchRevenueTrendFailure,
 } = mitraSlice.actions;
 
 export default mitraSlice.reducer;

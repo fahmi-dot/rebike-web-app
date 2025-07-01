@@ -4,7 +4,9 @@ const initialState = {
     partners: [],
     selectedPartner: null,
     pickupPoints: [],
+    dashboardSummary: null,
     loading: false,
+    summaryLoading: false,
     detailLoading: false,
     pointsLoading: false,
     mutationLoading: false,
@@ -23,6 +25,17 @@ const adminSlice = createSlice({
     name: 'admin',
     initialState,
     reducers: {
+        fetchDashboardSummaryRequest: (state) => {
+            state.summaryLoading = true;
+        },
+        fetchDashboardSummarySuccess: (state, action) => {
+            state.summaryLoading = false;
+            state.dashboardSummary = action.payload;
+        },
+        fetchDashboardSummaryFailure: (state, action) => {
+            state.summaryLoading = false;
+            state.error = action.payload;
+        },
         // eslint-disable-next-line no-unused-vars
         fetchPartnersRequest: (state, action) => {
             state.loading = true;
@@ -88,6 +101,7 @@ export const {
     deletePickupPointRequest, deletePickupPointSuccess, deletePickupPointFailure,
     fetchAllPayoutsRequest, fetchAllPayoutsSuccess, fetchAllPayoutsFailure,
     processPayoutRequest, processPayoutSuccess, processPayoutFailure,
+    fetchDashboardSummaryRequest, fetchDashboardSummarySuccess, fetchDashboardSummaryFailure,
 } = adminSlice.actions;
 
 export default adminSlice.reducer;

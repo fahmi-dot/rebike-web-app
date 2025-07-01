@@ -1,31 +1,46 @@
+import { useEffect, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  confirmTransactionRequest,
+  fetchFinancialSummaryRequest,
+  fetchTransactionsRequest,
+  fetchBikesRequest,
+  fetchRevenueTrendRequest,
+} from "../../store/mitra/mitraSlice";
 import StatCard from "../../components/ui/StatCard";
 import ChartComponent from "../../components/ui/ChartComponent";
 import Card from "../../components/ui/Card";
 import BookingCalendar from "../../components/ui/BookingCalendar";
 import Button from "../../components/ui/Button";
-import { mitraChartData, chartOptions } from "../../lib/chart-config";
-import { useDispatch, useSelector } from "react-redux";
-import { confirmTransactionRequest } from "../../store/mitra/mitraSlice";
+import { chartOptions } from "../../lib/chart-config";
 import { DollarSign, Box, Car, Bell } from "lucide-react";
 
 export default function MitraDashboard() {
   const dispatch = useDispatch();
-  const { mutationLoading } = useSelector((state) => state.mitra);
+  const {
+    mutationLoading,
+    financialSummary,
+    transactions,
+    bikes,
+    revenueTrend,
+  } = useSelector((state) => state.mitra);
 
-  const pendingOrders = [
-    {
-      id: "trx1",
-      customer: "Andi",
-      bike: "Honda Vario",
-      duration: "2 hari (Mulai Besok)",
-    },
-    {
-      id: "trx2",
-      customer: "Budi",
-      bike: "Yamaha NMAX",
-      duration: "1 hari (Mulai 30 Jun)",
-    },
-  ];
+  useEffect(() => {
+    dispatch(fetchFinancialSummaryRequest());
+    dispatch(fetchTransactionsRequest());
+    dispatch(fetchBikesRequest());
+    dispatch(fetchRevenueTrendRequest());
+  }, [dispatch]);
+
+  const pendingOrders = useMemo(
+    () => transactions.filter((t) => t.bookingStatus === "PENDING"),
+    [transactions]
+  );
+
+  const availableBikesCount = useMemo(
+    () => bikes.filter((b) => b.status === "AVAILABLE").length,
+    [bikes]
+  );
 
   const handleConfirm = (transactionId, status) => {
     if (
@@ -39,23 +54,47 @@ export default function MitraDashboard() {
     }
   };
 
+  const mitraChartData = {
+    labels: revenueTrend?.labels || [],
+    datasets: [
+      {
+        label: "Pendapatan (Rp)",
+        data: revenueTrend?.data || [],
+        backgroundColor: "rgba(13, 148, 136, 0.7)",
+        borderColor: "rgba(13, 148, 136, 1)",
+        borderWidth: 1,
+        borderRadius: 5,
+      },
+    ],
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Pesanan" value="124" icon={<Box size={20} />} />
         <StatCard
-          title="Pendapatan (Bulan Ini)"
-          value="Rp 5.250.000"
+          title="Total Pesanan"
+          value={
+            financialSummary?.totalCompletedTransactions?.toLocaleString(
+              "id-ID"
+            ) || "0"
+          }
+          icon={<Box size={20} />}
+        />
+        <StatCard
+          title="Pendapatan (Total)"
+          value={`Rp ${(
+            financialSummary?.totalRevenue / 1000000 || 0
+          ).toLocaleString("id-ID", { maximumFractionDigits: 1 })}jt`}
           icon={<DollarSign size={20} />}
         />
         <StatCard
           title="Motor Tersedia"
-          value="8 / 10"
+          value={`${availableBikesCount} / ${bikes.length}`}
           icon={<Car size={20} />}
         />
         <StatCard
           title="Pesanan Baru"
-          value="3"
+          value={pendingOrders.length}
           valueColor="text-brand-primary"
           icon={<Bell size={20} />}
         />
@@ -84,18 +123,22 @@ export default function MitraDashboard() {
             {pendingOrders.length > 0 ? (
               pendingOrders.map((order) => (
                 <div
-                  key={order.id}
+                  key={order.transactionID}
                   className="border border-card-border p-3 rounded-lg bg-background-light"
                 >
                   <p className="font-semibold text-text-dark">
-                    {order.customer} - {order.bike}
+                    {order.customer.firstName} - {order.bike.brand}
                   </p>
-                  <p className="text-xs text-text-light">{order.duration}</p>
+                  <p className="text-xs text-text-light">
+                    {order.startDate} s/d {order.endDate}
+                  </p>
                   <div className="flex gap-2 mt-3">
                     <Button
                       size="sm"
                       variant="primary"
-                      onClick={() => handleConfirm(order.id, "CONFIRMED")}
+                      onClick={() =>
+                        handleConfirm(order.transactionID, "CONFIRMED")
+                      }
                       disabled={mutationLoading}
                     >
                       Terima
@@ -103,7 +146,9 @@ export default function MitraDashboard() {
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => handleConfirm(order.id, "CANCELLED")}
+                      onClick={() =>
+                        handleConfirm(order.transactionID, "CANCELLED")
+                      }
                       disabled={mutationLoading}
                     >
                       Tolak

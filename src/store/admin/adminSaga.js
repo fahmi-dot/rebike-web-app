@@ -11,6 +11,7 @@ import {
     deletePickupPointRequest, deletePickupPointSuccess, deletePickupPointFailure,
     fetchAllPayoutsRequest, fetchAllPayoutsSuccess, fetchAllPayoutsFailure,
     processPayoutRequest, processPayoutSuccess, processPayoutFailure,
+    fetchDashboardSummaryRequest, fetchDashboardSummarySuccess, fetchDashboardSummaryFailure,
 } from './adminSlice';
 
 function* handleFetchPartners(action) {
@@ -115,6 +116,15 @@ function* handleProcessPayout(action) {
     }
 }
 
+function* handleFetchDashboardSummary() {
+    try {
+        const response = yield call(api.get, '/admin/dashboard/summary');
+        yield put(fetchDashboardSummarySuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchDashboardSummaryFailure(error.response?.data?.message || 'Gagal mengambil ringkasan dasbor.'));
+    }
+}
+
 
 function* adminSaga() {
     yield takeLatest(fetchPartnersRequest.type, handleFetchPartners);
@@ -126,6 +136,7 @@ function* adminSaga() {
     yield takeLatest(deletePickupPointRequest.type, handleDeletePickupPoint);
     yield takeLatest(fetchAllPayoutsRequest.type, handleFetchAllPayouts);
     yield takeLatest(processPayoutRequest.type, handleProcessPayout);
+    yield takeLatest(fetchDashboardSummaryRequest.type, handleFetchDashboardSummary);
 }
 
 export default adminSaga;

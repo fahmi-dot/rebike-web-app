@@ -14,6 +14,7 @@ import {
     updateProfileRequest, updateProfileSuccess, updateProfileFailure,
     fetchPayoutsRequest, fetchPayoutsSuccess, fetchPayoutsFailure,
     requestPayoutRequest, requestPayoutSuccess, requestPayoutFailure,
+    fetchRevenueTrendRequest, fetchRevenueTrendSuccess, fetchRevenueTrendFailure,
 } from './mitraSlice';
 
 function* handleFetchBikes() {
@@ -151,13 +152,22 @@ function* handleRequestPayout(action) {
         yield call(api.post, '/partner/payouts', { amount });
         yield put(requestPayoutSuccess());
         toast.success('Permintaan pencairan dana berhasil diajukan.');
-        yield put(fetchFinancialSummaryRequest()); // Refresh summary
-        yield put(fetchPayoutsRequest()); // Refresh history
+        yield put(fetchFinancialSummaryRequest());
+        yield put(fetchPayoutsRequest());
         closeModal();
     } catch (error) {
         const errorMessage = error.response?.data?.message || 'Gagal mengajukan pencairan.';
         yield put(requestPayoutFailure(errorMessage));
         toast.error(errorMessage);
+    }
+}
+
+function* handleFetchRevenueTrend() {
+    try {
+        const response = yield call(api.get, '/partner/dashboard/revenue-trend');
+        yield put(fetchRevenueTrendSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchRevenueTrendFailure(error.response?.data?.message || 'Gagal mengambil tren pendapatan.'));
     }
 }
 
@@ -175,6 +185,9 @@ function* mitraSaga() {
     yield takeLatest(updateProfileRequest.type, handleUpdateProfile);
     yield takeLatest(fetchPayoutsRequest.type, handleFetchPayouts);
     yield takeLatest(requestPayoutRequest.type, handleRequestPayout);
+    yield takeLatest(fetchFinancialSummaryRequest.type, handleFetchFinancialSummary);
+    yield takeLatest(fetchRevenueTrendRequest.type, handleFetchRevenueTrend);
+    yield takeLatest(updateBikeStatusRequest.type, handleUpdateBikeStatus);
 }
 
 export default mitraSaga;

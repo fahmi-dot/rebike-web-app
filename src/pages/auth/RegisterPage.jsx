@@ -1,11 +1,9 @@
-// src/pages/auth/RegisterPage.jsx
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { registerRequest } from "../../store/auth/authSlice";
 import LandingLayout from "../../components/layout/LandingLayout";
-import MitraLoginModal from "../../components/auth/MitraLoginModal"; // 1. Import Modal
+import MitraLoginModal from "../../components/auth/MitraLoginModal";
 
 export default function RegisterPage() {
   // eslint-disable-next-line no-unused-vars
@@ -13,7 +11,6 @@ export default function RegisterPage() {
   const dispatch = useDispatch();
   const { mutationLoading, error } = useSelector((state) => state.auth);
 
-  // 2. Tambahkan state dan handler untuk modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleOpenLoginModal = () => setIsModalOpen(true);
   const handleCloseLoginModal = () => setIsModalOpen(false);
@@ -44,15 +41,14 @@ export default function RegisterPage() {
     const { agreeTerms, ...userData } = formData;
     dispatch(
       registerRequest({
-        userData: { ...userData, phoneNumber: `+62${userData.phoneNumber}` },
-        // Setelah registrasi berhasil, kita buka modal login
-        onComplete: () => handleOpenLoginModal(),
+        userData,
+        onComplete: () =>
+          navigate("/verify-email", { state: { email: userData.email } }),
       })
     );
   };
 
   return (
-    // 3. Teruskan fungsi onLoginClick ke LandingLayout
     <LandingLayout onLoginClick={handleOpenLoginModal}>
       <div className="flex min-h-screen pt-16">
         {" "}
@@ -78,7 +74,6 @@ export default function RegisterPage() {
           <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-lg">
             <div className="text-right mb-4">
               <span className="text-sm text-slate-500">Sudah punya akun? </span>
-              {/* Tombol ini juga sekarang membuka modal */}
               <button
                 onClick={handleOpenLoginModal}
                 className="text-sm font-semibold text-brand-primary hover:underline"
@@ -195,7 +190,6 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
-      {/* 4. Render modal di sini */}
       <MitraLoginModal isOpen={isModalOpen} onClose={handleCloseLoginModal} />
     </LandingLayout>
   );

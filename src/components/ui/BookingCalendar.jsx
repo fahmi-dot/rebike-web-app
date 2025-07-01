@@ -18,7 +18,7 @@ export default function BookingCalendar() {
 
   const weekDays = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
   const todayDate = new Date().getDate();
-  const bookedDates = [5, 12, 20]; // Simulated
+  const bookedDates = [5, 12, 20];
 
   return (
     <Card>

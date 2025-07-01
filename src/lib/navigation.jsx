@@ -1,31 +1,28 @@
 import {
   LayoutDashboard,
-  Package, // Menggantikan 'Management Product'
+  Package,
   CreditCard,
   AreaChart,
   History,
   Users,
   Receipt,
   Car,
-  // Ikon untuk Admin
   FileText,
   Banknote,
 } from "lucide-react";
 
-// Navigasi untuk Panel Mitra
 export const mitraNavItems = {
   navigate: [
     { name: "Dasbor", path: "/mitra/dashboard", icon: LayoutDashboard },
     { name: "Manajemen Pesanan", path: "/mitra/pesanan", icon: Package },
-    { name: "Manajemen Armada", path: "/mitra/armada", icon: Car }, // Menggunakan ikon mobil dari desain sebelumnya jika relevan
+    { name: "Manajemen Armada", path: "/mitra/armada", icon: Car },
     { name: "Laporan & Keuangan", path: "/mitra/laporan", icon: AreaChart },
-    { name: "Riwayat", path: "/mitra/history", icon: History }, // Menambahkan History sebagai contoh
+    { name: "Riwayat", path: "/mitra/history", icon: History },
   ],
   account: [{ name: "Pengaturan Akun", path: "/mitra/profil", icon: Users }],
   subscriptions: [{ name: "Billing", path: "/mitra/billing", icon: Receipt }],
 };
 
-// Navigasi untuk Panel Admin (Contoh, bisa disesuaikan)
 export const adminNavItems = {
   navigate: [
     { name: "Dasbor", path: "/admin/dashboard", icon: LayoutDashboard },

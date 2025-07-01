@@ -1,5 +1,3 @@
-// src/pages/auth/MitraLoginPage.jsx
-
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,7 +16,6 @@ export default function MitraLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    // Jika sudah login sebagai mitra, langsung redirect ke dashboard
     if (isAuthenticated && user?.roles.includes("ROLE_PARTNER")) {
       navigate("/mitra/dashboard", { replace: true });
     }
@@ -31,9 +28,7 @@ export default function MitraLoginPage() {
 
   return (
     <section className="min-h-screen flex items-center justify-center bg-panel-bg p-4">
-      {/* Container dengan desain seperti modal */}
       <div className="relative bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
-        {/* Tombol Close diganti menjadi link Kembali */}
         <Link
           to="/login"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition"
@@ -41,7 +36,6 @@ export default function MitraLoginPage() {
           <X size={24} />
         </Link>
 
-        {/* Header */}
         <div className="flex flex-col items-center mb-6">
           <img src="/vite.svg" alt="ReBike Logo" className="h-14 w-auto mb-3" />
           <h2 className="text-2xl font-bold text-slate-800">
@@ -52,7 +46,6 @@ export default function MitraLoginPage() {
           </p>
         </div>
 
-        {/* Form Login */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label

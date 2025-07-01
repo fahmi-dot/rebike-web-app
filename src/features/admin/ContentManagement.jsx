@@ -34,7 +34,6 @@ export default function ContentManagement() {
 
   const handleSubmit = (pointData) => {
     if (selectedPoint) {
-      // Update
       dispatch(
         updatePickupPointRequest({
           pointId: selectedPoint.pickupPointID,

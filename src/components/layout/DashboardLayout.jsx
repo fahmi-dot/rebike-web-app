@@ -1,11 +1,8 @@
-// src/components/layout/DashboardLayout.jsx
-
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../../store/auth/authSlice";
 import { LogOut, MoreHorizontal, Bell, User } from "lucide-react";
 
-// Komponen Sidebar (Tidak ada perubahan)
 const Sidebar = ({ navItems }) => {
   const { user } = useSelector((state) => state.auth);
   // eslint-disable-next-line no-unused-vars
@@ -96,14 +93,13 @@ const Sidebar = ({ navItems }) => {
   );
 };
 
-// Komponen PanelHeader dengan tombol Logout
 const PanelHeader = ({ title }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate("/login");
+    navigate("/");
   };
 
   return (
@@ -120,7 +116,6 @@ const PanelHeader = ({ title }) => {
   );
 };
 
-// Komponen Utama Layout (SUDAH DIPERBAIKI)
 export default function DashboardLayout({ navItems }) {
   const location = useLocation();
   const currentPath = location.pathname;
@@ -143,7 +138,6 @@ export default function DashboardLayout({ navItems }) {
     <div className="flex h-screen bg-background-panel">
       <Sidebar navItems={navItems} />
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Baris ini sudah diaktifkan kembali */}
         <PanelHeader title={pageTitle} />
         <main className="flex-1 p-6 overflow-y-auto">
           <Outlet />
