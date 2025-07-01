@@ -78,9 +78,11 @@ const authSlice = createSlice({
         registerRequest: (state) => {
             state.mutationLoading = true;
             state.error = null;
+            state.registerSuccess = false;
         },
         registerSuccess: (state) => {
             state.mutationLoading = false;
+            state.registerSuccess = true;
         },
         registerFailure: (state, action) => {
             state.mutationLoading = false;
@@ -89,24 +91,46 @@ const authSlice = createSlice({
         verifyEmailRequest: (state) => {
             state.mutationLoading = true;
             state.error = null;
+            state.verifySuccess = false;
         },
         verifyEmailSuccess: (state) => {
             state.mutationLoading = false;
+            state.verifySuccess = true;
         },
         verifyEmailFailure: (state, action) => {
             state.mutationLoading = false;
             state.error = action.payload;
         },
+        resendOtpRequest: (state) => {
+            state.mutationLoading = true;
+            state.error = null;
+        },
+        resendOtpSuccess: (state) => {
+            state.mutationLoading = false;
+        },
+        resendOtpFailure: (state, action) => {
+            state.mutationLoading = false;
+            state.error = action.payload;
+        },
+        resetAuthStatus: (state) => {
+            state.forgotPasswordSuccess = false;
+            state.resetPasswordSuccess = false;
+            state.registerSuccess = false;
+            state.verifySuccess = false;
+            state.error = null;
+        }
     },
 });
 
 export const {
     loginRequest, loginSuccess, loginFailure, logout,
+    registerRequest, registerSuccess, registerFailure,
+    verifyEmailRequest, verifyEmailSuccess, verifyEmailFailure,
     changePasswordRequest, changePasswordSuccess, changePasswordFailure,
     forgotPasswordRequest, forgotPasswordSuccess, forgotPasswordFailure,
     resetPasswordRequest, resetPasswordSuccess, resetPasswordFailure,
-    registerRequest, registerSuccess, registerFailure,
-    verifyEmailRequest, verifyEmailSuccess, verifyEmailFailure,
+    resendOtpRequest, resendOtpSuccess, resendOtpFailure,
+    resetAuthStatus
 } = authSlice.actions;
 
 export default authSlice.reducer;

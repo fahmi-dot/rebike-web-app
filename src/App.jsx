@@ -1,9 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
 import AdminLoginPage from "./pages/auth/AdminLoginPage.jsx";
-import MitraLoginPage from "./pages/auth/MitraLoginPage.jsx";
-import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
 import MitraPanel from "./pages/MitraPanel.jsx";
 import AdminPanel from "./pages/AdminPanel.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
@@ -20,18 +17,19 @@ import FinanceManagement from "./features/admin/FinanceManagement.jsx";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage.jsx";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
 import RegisterPage from "./pages/auth/RegisterPage.jsx";
+import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
+import SsoCallbackPage from "./pages/auth/SsoCallbackPage.jsx";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/login/mitra" element={<MitraLoginPage />} />
       <Route path="/login/admin" element={<AdminLoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/auth/sso-callback" element={<SsoCallbackPage />} />
 
       <Route
         path="/mitra/*"

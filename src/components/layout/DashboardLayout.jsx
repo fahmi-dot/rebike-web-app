@@ -46,14 +46,14 @@ const Sidebar = ({ navItems }) => {
         <div className="flex items-center gap-3 p-2 border border-slate-300 rounded-lg bg-slate-50">
           <img
             src={`https://ui-avatars.com/api/?name=${
-              user?.username || "A"
+              user?.firstName || user?.username || "A"
             }&background=c7d2fe&color=4338ca`}
             alt="User Avatar"
             className="w-9 h-9 rounded-full"
           />
           <div className="flex-grow">
             <p className="font-semibold text-sm text-slate-800">
-              {user?.username || "Admin"}
+              {user?.firstName || user?.username || "Pengguna"}
             </p>
           </div>
           <span className="text-xs font-medium bg-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full">
@@ -71,17 +71,17 @@ const Sidebar = ({ navItems }) => {
         <div className="flex items-center gap-3">
           <img
             src={`https://ui-avatars.com/api/?name=${
-              user?.username || "A"
+              user?.firstName || user?.username || "A"
             }&background=c7d2fe&color=4338ca`}
             alt="User Avatar"
             className="w-10 h-10 rounded-full"
           />
           <div className="flex-grow">
             <p className="font-semibold text-sm text-slate-800">
-              {user?.username || "Admin"}
+              {user?.firstName || user?.username || "Pengguna"}
             </p>
             <p className="text-xs text-slate-500">
-              {user?.username || "admin"}@example.com
+              {user?.email || "pengguna@example.com"}
             </p>
           </div>
           <button className="text-slate-500 hover:text-slate-800">

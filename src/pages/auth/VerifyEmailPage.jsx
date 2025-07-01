@@ -1,8 +1,13 @@
-import { useState } from "react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate, Link, Navigate } from "react-router-dom"; // 'Navigate' ditambahkan di sini
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { verifyEmailRequest } from "../../store/auth/authSlice";
+import {
+  verifyEmailRequest,
+  resendOtpRequest,
+  resetAuthStatus,
+} from "../../store/auth/authSlice";
+import CountdownTimer from "../../components/ui/CountdownTimer";
 
 export default function VerifyEmailPage() {
   const [otp, setOtp] = useState("");
@@ -10,7 +15,17 @@ export default function VerifyEmailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const email = location.state?.email;
-  const { mutationLoading, error } = useSelector((state) => state.auth);
+  const { mutationLoading, error, verifySuccess } = useSelector(
+    (state) => state.auth
+  );
+
+  useEffect(() => {
+    if (verifySuccess) {
+      toast.success("Verifikasi berhasil! Silakan login.");
+      dispatch(resetAuthStatus());
+      navigate("/login");
+    }
+  }, [verifySuccess, navigate, dispatch]);
 
   if (!email) {
     return <Navigate to="/register" replace />;
@@ -22,16 +37,12 @@ export default function VerifyEmailPage() {
       toast.error("OTP harus 6 digit.");
       return;
     }
-    dispatch(
-      verifyEmailRequest({
-        email,
-        otp,
-        onComplete: () => {
-          toast.success("Verifikasi berhasil! Silakan login.");
-          navigate("/login");
-        },
-      })
-    );
+    dispatch(verifyEmailRequest({ email, otp }));
+  };
+
+  const handleResend = () => {
+    dispatch(resendOtpRequest({ email }));
+    toast.success("OTP baru telah dikirim ke email Anda.");
   };
 
   return (
@@ -70,12 +81,11 @@ export default function VerifyEmailPage() {
             {mutationLoading ? "Memverifikasi..." : "Verifikasi"}
           </button>
         </form>
-        <div className="mt-6 text-center text-sm text-slate-500">
-          Tidak menerima kode?{" "}
-          <button className="font-semibold text-teal-600 hover:underline">
-            Kirim Ulang
-          </button>
-        </div>
+        <CountdownTimer
+          initialSeconds={60}
+          onTimeout={() => toast.info("Waktu habis, silakan kirim ulang OTP.")}
+          onResend={handleResend}
+        />
       </div>
     </section>
   );

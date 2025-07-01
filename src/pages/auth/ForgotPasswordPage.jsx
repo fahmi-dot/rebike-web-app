@@ -1,80 +1,80 @@
-import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-// eslint-disable-next-line no-unused-vars
+import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { forgotPasswordRequest } from "../../store/auth/authSlice";
+import {
+  forgotPasswordRequest,
+  resetAuthStatus,
+} from "../../store/auth/authSlice";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading } = useSelector((state) => state.auth);
+  const { mutationLoading, forgotPasswordSuccess, error } = useSelector(
+    (state) => state.auth
+  );
+
+  useEffect(() => {
+    if (forgotPasswordSuccess) {
+      toast.success("Jika email terdaftar, instruksi reset telah dikirim.");
+      dispatch(resetAuthStatus());
+      navigate("/reset-password", { state: { email } });
+    }
+  }, [forgotPasswordSuccess, navigate, dispatch, email]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!email) return;
-    dispatch(
-      forgotPasswordRequest({
-        email,
-        onComplete: () => navigate("/reset-password-otp", { state: { email } }),
-      })
-    );
+    dispatch(forgotPasswordRequest({ email }));
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-panel-bg">
-      <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
-        <div className="text-center">
-          <h2 className="text-3xl font-extrabold text-brand-primary">
-            Lupa Password
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Masukkan email Anda untuk menerima instruksi reset password.
-          </p>
-        </div>
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <div>
+    <section className="min-h-screen flex items-center justify-center bg-panel-bg">
+      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+        <h2 className="text-3xl font-extrabold text-center mb-1 text-teal-600 font-poppins">
+          Lupa Password
+        </h2>
+        <p className="text-center text-slate-500 mb-6">
+          Masukkan email Anda untuk menerima kode OTP.
+        </p>
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-700 mb-1"
             >
-              Alamat Email
+              Email
             </label>
-            <div className="mt-1">
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="block w-full px-3 py-2 placeholder-slate-400 border border-slate-300 rounded-md shadow-sm appearance-none focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
-                placeholder="anda@email.com"
-              />
-            </div>
+            <input
+              type="email"
+              id="email"
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-teal-500 focus:border-teal-500"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="anda@email.com"
+            />
           </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="relative flex justify-center w-full px-4 py-2 text-sm font-medium text-white bg-brand-primary border border-transparent rounded-md group hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:bg-slate-400"
+          {error && (
+            <p className="text-red-500 text-sm mb-4 text-center">{error}</p>
+          )}
+          <button
+            type="submit"
+            disabled={mutationLoading}
+            className="w-full bg-teal-600 text-white py-2.5 rounded-lg hover:bg-teal-700 transition font-semibold shadow-md disabled:bg-slate-400"
+          >
+            {mutationLoading ? "Mengirim..." : "Kirim OTP"}
+          </button>
+          <div className="mt-6 text-center">
+            <Link
+              to="/login"
+              className="text-sm text-slate-500 hover:text-teal-600 transition"
             >
-              {loading ? "Mengirim..." : "Kirim Instruksi"}
-            </button>
+              Kembali ke Login
+            </Link>
           </div>
         </form>
-        <div className="text-sm text-center">
-          <Link
-            to="/"
-            className="font-medium text-slate-600 hover:text-brand-primary"
-          >
-            Kembali ke Beranda
-          </Link>
-        </div>
       </div>
-    </div>
+    </section>
   );
 }
