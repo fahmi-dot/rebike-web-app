@@ -36,9 +36,8 @@ const mitraSlice = createSlice({
         updateBikeSuccess: (state) => { state.mutationLoading = false; },
         updateBikeFailure: (state, action) => { state.mutationLoading = false; state.error = action.payload; },
         deleteBikeRequest: (state) => { state.mutationLoading = true; state.error = null; },
-        deleteBikeSuccess: (state, action) => {
+        deleteBikeSuccess: (state) => {
             state.mutationLoading = false;
-            state.bikes = state.bikes.filter(bike => bike.bikeID !== action.payload.bikeId);
         },
         deleteBikeFailure: (state, action) => { state.mutationLoading = false; state.error = action.payload; },
         fetchFinancialSummaryRequest: (state) => { state.summaryLoading = true; },

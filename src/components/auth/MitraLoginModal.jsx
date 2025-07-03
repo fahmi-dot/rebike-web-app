@@ -37,8 +37,8 @@ const MitraLoginModal = ({ isOpen, onClose }) => {
     (state) => state.auth
   );
 
-  const [email, setEmail] = useState("mitra@example.com");
-  const [password, setPassword] = useState("password");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {

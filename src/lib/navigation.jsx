@@ -9,6 +9,7 @@ import {
   Car,
   FileText,
   Banknote,
+  Cog,
 } from "lucide-react";
 
 export const mitraNavItems = {
@@ -31,5 +32,8 @@ export const adminNavItems = {
     { name: "Manajemen Konten", path: "/admin/konten", icon: FileText },
     { name: "Manajemen Keuangan", path: "/admin/keuangan", icon: Banknote },
   ],
-  account: [{ name: "Pengaturan Akun", path: "/admin/profil", icon: Users }],
+  account: [
+    { name: "Pengaturan Akun", path: "/admin/profil", icon: Users },
+    { name: "Pengaturan Platform", path: "/admin/settings", icon: Cog },
+  ],
 };

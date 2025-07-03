@@ -19,11 +19,16 @@ import ResetPasswordPage from "./pages/auth/ResetPasswordPage.jsx";
 import RegisterPage from "./pages/auth/RegisterPage.jsx";
 import VerifyEmailPage from "./pages/auth/VerifyEmailPage.jsx";
 import SsoCallbackPage from "./pages/auth/SsoCallbackPage.jsx";
+import PlatformSettings from "./features/admin/PlatformSettings.jsx";
+import BikeListPage from "./pages/BikeListPage.jsx";
+import BikeDetailPage from "./pages/BikeDetailPage.jsx";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/bikes" element={<BikeListPage />} />
+      <Route path="/bikes/:id" element={<BikeDetailPage />} />
       <Route path="/login/admin" element={<AdminLoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -61,6 +66,7 @@ function App() {
                 <Route path="transaksi" element={<TransactionManagement />} />
                 <Route path="konten" element={<ContentManagement />} />
                 <Route path="keuangan" element={<FinanceManagement />} />
+                <Route path="settings" element={<PlatformSettings />} />
               </Route>
             </Routes>
           </ProtectedRoute>

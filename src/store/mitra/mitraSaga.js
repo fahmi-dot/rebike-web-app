@@ -83,8 +83,9 @@ function* handleDeleteBike(action) {
     try {
         const { bikeId } = action.payload;
         yield call(api.delete, `/partner/bikes/${bikeId}`);
-        yield put(deleteBikeSuccess({ bikeId }));
+        yield put(deleteBikeSuccess());
         toast.success("Motor berhasil dihapus.");
+        yield put(fetchBikesRequest());
     } catch (error) {
         const errorMessage = error.response?.data?.message || 'Gagal menghapus motor.';
         yield put(deleteBikeFailure(errorMessage));

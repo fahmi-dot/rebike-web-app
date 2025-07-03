@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import LandingLayout from "../components/layout/LandingLayout";
 import Card from "../components/ui/Card";
 import MitraLoginModal from "../components/auth/MitraLoginModal";
@@ -36,12 +37,12 @@ export default function LandingPage() {
               aplikasi, liburan Anda dijamin tenang dan penuh kebebasan.
             </p>
             <div className="flex justify-center md:justify-start gap-4">
-              <a
-                href="#download-app"
+              <Link
+                to="/bikes"
                 className="bg-brand-primary hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg transition shadow-md"
               >
-                Download Aplikasi
-              </a>
+                Lihat Semua Motor
+              </Link>
               <button
                 onClick={handleOpenLoginModal}
                 className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-lg transition shadow-md"

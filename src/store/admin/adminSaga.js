@@ -12,6 +12,8 @@ import {
     fetchAllPayoutsRequest, fetchAllPayoutsSuccess, fetchAllPayoutsFailure,
     processPayoutRequest, processPayoutSuccess, processPayoutFailure,
     fetchDashboardSummaryRequest, fetchDashboardSummarySuccess, fetchDashboardSummaryFailure,
+    fetchPlatformFeeRequest, fetchPlatformFeeSuccess, fetchPlatformFeeFailure,
+    updatePlatformFeeRequest, updatePlatformFeeSuccess, updatePlatformFeeFailure
 } from './adminSlice';
 
 function* handleFetchPartners(action) {
@@ -125,6 +127,28 @@ function* handleFetchDashboardSummary() {
     }
 }
 
+function* handleFetchPlatformFee() {
+    try {
+        const response = yield call(api.get, '/admin/settings/fee');
+        yield put(fetchPlatformFeeSuccess(response.data.data));
+    } catch (error) {
+        yield put(fetchPlatformFeeFailure(error.response?.data?.message || 'Gagal memuat fee.'));
+    }
+}
+
+function* handleUpdatePlatformFee(action) {
+    try {
+        const { fee, onSuccess } = action.payload;
+        yield call(api.post, '/admin/settings/fee', { percentage: fee });
+        yield put(updatePlatformFeeSuccess());
+        toast.success("Persentase fee berhasil diperbarui.");
+        if (onSuccess) onSuccess();
+    } catch (error) {
+        const msg = error.response?.data?.message || 'Gagal memperbarui fee.';
+        yield put(updatePlatformFeeFailure(msg));
+        toast.error(msg);
+    }
+}
 
 function* adminSaga() {
     yield takeLatest(fetchPartnersRequest.type, handleFetchPartners);
@@ -137,6 +161,8 @@ function* adminSaga() {
     yield takeLatest(fetchAllPayoutsRequest.type, handleFetchAllPayouts);
     yield takeLatest(processPayoutRequest.type, handleProcessPayout);
     yield takeLatest(fetchDashboardSummaryRequest.type, handleFetchDashboardSummary);
+    yield takeLatest(fetchPlatformFeeRequest.type, handleFetchPlatformFee);
+    yield takeLatest(updatePlatformFeeRequest.type, handleUpdatePlatformFee);
 }
 
 export default adminSaga;
