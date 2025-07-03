@@ -29,12 +29,17 @@ function* handleFetchPartners(action) {
 function* handleVerifyPartner(action) {
     try {
         const { partnerId, isVerified } = action.payload;
+
         yield call(api.post, `/admin/partners/${partnerId}/verify`, { isVerified });
-        yield put(verifyPartnerSuccess());
+
         toast.success(`Mitra berhasil ${isVerified ? 'diverifikasi' : 'dinonaktifkan'}.`);
-        yield put(fetchPartnersRequest());
+
+        yield put(verifyPartnerSuccess({ partnerId, isVerified }));
+
     } catch (error) {
-        yield put(verifyPartnerFailure(error.response?.data?.message || 'Gagal memverifikasi mitra.'));
+        const message = error.response?.data?.message || 'Gagal mengubah status mitra.';
+        yield put(verifyPartnerFailure(message));
+        toast.error(message);
     }
 }
 

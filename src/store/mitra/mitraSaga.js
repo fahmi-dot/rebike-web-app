@@ -121,6 +121,7 @@ function* handleFetchProfile() {
     try {
         const response = yield call(api.get, '/partner/bank-info');
         yield put(fetchProfileSuccess(response.data.data));
+        console.log("Data profil baru diterima dari API:", response.data.data);
     } catch (error) {
         yield put(fetchProfileFailure(error.response?.data?.message || 'Gagal mengambil data profil.'));
     }

@@ -39,6 +39,7 @@ export default function Profil() {
         bankName: profile.bankName || "",
         bankAccountName: profile.bankAccountName || "",
         bankAccountNumber: profile.bankAccountNumber || "",
+        isVerified: profile.isVerified,
       });
     }
   }, [profile]);
@@ -86,6 +87,24 @@ export default function Profil() {
 
   return (
     <div className="space-y-8">
+      {!profileLoading && profile && !profile.isVerified && (
+        <Card className="bg-yellow-50 border-yellow-300">
+          <div className="flex items-center gap-4">
+            <span className="text-3xl">⚠️</span>
+            <div>
+              <h4 className="font-bold text-yellow-800">
+                Akun Belum Terverifikasi
+              </h4>
+              <p className="text-sm text-yellow-700">
+                Akun Anda sedang dalam proses peninjauan oleh Admin. Anda belum
+                bisa menambah armada atau melakukan pencairan dana. Silakan
+                hubungi admin untuk informasi lebih lanjut.
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <Card>
         <h3 className="font-semibold mb-6 text-slate-800 text-xl">
           Informasi Bank & Pencairan Dana

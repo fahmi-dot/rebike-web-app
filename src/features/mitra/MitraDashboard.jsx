@@ -38,7 +38,10 @@ export default function MitraDashboard() {
   );
 
   const availableBikesCount = useMemo(
-    () => bikes.filter((b) => b.status === "AVAILABLE").length,
+    () =>
+      Array.isArray(bikes)
+        ? bikes.filter((b) => b.status === "AVAILABLE").length
+        : 0,
     [bikes]
   );
 

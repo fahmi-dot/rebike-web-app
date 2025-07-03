@@ -52,7 +52,17 @@ const adminSlice = createSlice({
         },
         fetchPartnersFailure: (state, action) => { state.loading = false; state.error = action.payload; },
         verifyPartnerRequest: (state) => { state.mutationLoading = true; state.error = null; },
-        verifyPartnerSuccess: (state) => { state.mutationLoading = false; },
+        verifyPartnerSuccess: (state, action) => {
+            state.mutationLoading = false;
+            const { partnerId, isVerified } = action.payload;
+
+            state.partners = state.partners.map(partner => {
+                if (partner.id === partnerId) {
+                    return { ...partner, isVerified: isVerified };
+                }
+                return partner;
+            });
+        },
         verifyPartnerFailure: (state, action) => { state.mutationLoading = false; state.error = action.payload; },
         fetchPartnerDetailRequest: (state) => { state.detailLoading = true; state.selectedPartner = null; },
         fetchPartnerDetailSuccess: (state, action) => { state.detailLoading = false; state.selectedPartner = action.payload; },

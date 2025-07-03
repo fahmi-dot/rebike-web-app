@@ -99,7 +99,33 @@ export default function BikeDetailPage() {
             </div>
             <div className="flex flex-col">
               <h1 className="text-4xl font-bold">{bikeDetail.name}</h1>
-              <p className="text-lg text-slate-500 mb-4">{bikeDetail.brand}</p>
+              <p className="text-lg text-slate-500 mb-1">{bikeDetail.brand}</p>
+
+              {bikeDetail.partner && (
+                <div className="flex items-center gap-2 mb-4">
+                  <p className="text-md text-slate-600">
+                    oleh {bikeDetail.partner.locationName}
+                  </p>
+                  {bikeDetail.partner.isVerified && (
+                    <span className="flex items-center gap-1.5 bg-teal-100 text-teal-800 text-xs font-semibold px-2.5 py-1 rounded-full">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                        className="w-4 h-4"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      Mitra Terverifikasi
+                    </span>
+                  )}
+                </div>
+              )}
+
               <div className="text-3xl font-bold text-brand-primary mb-6">
                 Rp {bikeDetail.weekdayPricePerDay.toLocaleString("id-ID")}
                 <span className="text-base font-normal text-slate-600">

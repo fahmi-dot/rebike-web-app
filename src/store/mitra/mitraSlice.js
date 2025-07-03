@@ -21,7 +21,7 @@ const mitraSlice = createSlice({
     initialState,
     reducers: {
         fetchBikesRequest: (state) => { state.loading = true; },
-        fetchBikesSuccess: (state, action) => { state.loading = false; state.bikes = action.payload; },
+        fetchBikesSuccess: (state, action) => { state.loading = false; state.bikes = action.payload.data; },
         fetchBikesFailure: (state, action) => { state.loading = false; state.error = action.payload; },
         fetchTransactionsRequest: (state) => { state.loading = true; },
         fetchTransactionsSuccess: (state, action) => { state.loading = false; state.transactions = action.payload; },
