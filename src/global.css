@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-inter bg-background-panel text-text-dark;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-poppins font-bold;
+  }
+}
+
+@layer components {
+  .sidebar-link {
+    @apply flex items-center gap-3 rounded-lg px-4 py-2.5 font-medium text-slate-600 transition-all duration-200 hover:bg-brand-secondary hover:text-brand-primary;
+  }
+  .sidebar-link.active {
+    @apply bg-brand-secondary text-brand-primary font-semibold;
+  }
+}
